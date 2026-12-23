@@ -22,6 +22,9 @@ keep_open = true
 
 [model]
 name = "nemo-parakeet-tdt-0.6b-v3"
+# "auto" picks the backend from the model registry ("onnx-asr" or "sherpa-onnx").
+# Set explicitly to override when testing a local folder or custom repo.
+backend = "auto"
 # "int8" is the small, fast quantized model. "" selects full precision.
 quantization = "int8"
 # "cpu" is the fastest choice for the int8 model. "cuda" runs on an NVIDIA GPU,

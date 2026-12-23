@@ -32,6 +32,7 @@ class Config:
     mic_device: str | int = ""
     mic_keep_open: bool = True
     model: str = "nemo-parakeet-tdt-0.6b-v3"
+    model_backend: str = "auto"
     quantization: str = "int8"
     model_device: str = "cpu"
     overlay_enabled: bool = True
@@ -54,6 +55,7 @@ _KEYS = {
     ("microphone", "device"): "mic_device",
     ("microphone", "keep_open"): "mic_keep_open",
     ("model", "name"): "model",
+    ("model", "backend"): "model_backend",
     ("model", "quantization"): "quantization",
     ("model", "device"): "model_device",
     ("overlay", "enabled"): "overlay_enabled",
@@ -134,6 +136,9 @@ def parse_config(text: str) -> Config:
         if not low <= value <= high:
             log.warning("config: %s = %s is out of range, using %s", field, value, min(max(value, low), high))
             setattr(config, field, min(max(value, low), high))
+    if config.model_backend not in ("auto", "onnx-asr", "sherpa-onnx"):
+        log.warning("config: [model] backend = %r is invalid, using 'auto'", config.model_backend)
+        config.model_backend = "auto"
     return config
 
 

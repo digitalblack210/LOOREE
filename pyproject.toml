@@ -33,6 +33,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+sherpa = ["sherpa-onnx>=2.0"]
 dev = ["pytest", "ruff"]
 
 [project.urls]
@@ -47,7 +48,7 @@ looree = "looree.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-looree = ["default_config.toml", "assets/*.png"]
+looree = ["default_config.toml", "models.json", "assets/*.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

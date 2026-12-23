@@ -34,6 +34,12 @@ def test_microphone_device_may_be_an_index():
     assert parse_config("[microphone]\ndevice = 3").mic_device == 3
 
 
+def test_model_backend_setting_and_validation():
+    assert parse_config('[model]\nbackend = "sherpa-onnx"').model_backend == "sherpa-onnx"
+    assert parse_config('[model]\nbackend = "onnx-asr"').model_backend == "onnx-asr"
+    assert parse_config('[model]\nbackend = "bogus"').model_backend == "auto"
+
+
 def test_bad_entries_keep_their_defaults():
     config = parse_config(
         """

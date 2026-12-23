@@ -1,6 +1,8 @@
+from pathlib import Path
+
 import numpy as np
 
-from looree.transcriber import CHUNK_SECONDS, SAMPLE_RATE, split_at_pauses
+from looree.transcriber import CHUNK_SECONDS, SAMPLE_RATE, find_sherpa_files, split_at_pauses
 
 
 def speech_with_pauses(seconds: int, pause_every: float = 7.0) -> np.ndarray:
@@ -45,3 +47,25 @@ def test_audio_with_no_pause_is_still_split():
     chunks = split_at_pauses(audio)
     assert sum(len(chunk) for chunk in chunks) == len(audio)
     assert max(len(chunk) for chunk in chunks) <= (CHUNK_SECONDS + 1) * SAMPLE_RATE
+
+
+def test_find_sherpa_files_prefers_requested_quantization(tmp_path: Path):
+    for name in (
+        "encoder.onnx",
+        "encoder.int8.onnx",
+        "decoder.onnx",
+        "decoder.int8.onnx",
+        "joiner.onnx",
+        "joiner.int8.onnx",
+        "tokens.txt",
+    ):
+        (tmp_path / name).write_bytes(b"")
+
+    int8_files = find_sherpa_files(tmp_path, "int8")
+    assert Path(int8_files["encoder"]).name == "encoder.int8.onnx"
+    assert Path(int8_files["decoder"]).name == "decoder.int8.onnx"
+    assert Path(int8_files["joiner"]).name == "joiner.int8.onnx"
+    assert Path(int8_files["tokens"]).name == "tokens.txt"
+
+    full_files = find_sherpa_files(tmp_path, None)
+    assert Path(full_files["encoder"]).name == "encoder.onnx"

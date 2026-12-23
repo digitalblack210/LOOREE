@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "models": [
+    {
+      "id": "nemo-parakeet-tdt-0.6b-v3",
+      "backend": "onnx-asr",
+      "mode": "offline",
+      "repo": "istupakov/parakeet-tdt-0.6b-v3-onnx",
+      "quantizations": ["int8", "full"],
+      "languages": ["multilingual"],
+      "status": "recommended",
+      "released": "2025-08-14",
+      "notes": "Default. Fastest int8 CPU speed with 0% WER on the local synthetic check."
+    },
+    {
+      "id": "nemo-parakeet-tdt-0.6b-v2",
+      "backend": "onnx-asr",
+      "mode": "offline",
+      "repo": "istupakov/parakeet-tdt-0.6b-v2-onnx",
+      "quantizations": ["int8", "full"],
+      "languages": ["en"],
+      "status": "supported",
+      "released": "2025-05-01",
+      "notes": "English-only predecessor of v3."
+    },
+    {
+      "id": "nemo-parakeet-rnnt-0.6b",
+      "backend": "onnx-asr",
+      "mode": "offline",
+      "repo": "istupakov/parakeet-rnnt-0.6b-onnx",
+      "quantizations": ["int8", "full"],
+      "languages": ["en"],
+      "status": "supported",
+      "released": "2024-01-01",
+      "notes": "Older RNNT variant."
+    },
+    {
+      "id": "nemo-parakeet-ctc-0.6b",
+      "backend": "onnx-asr",
+      "mode": "offline",
+      "repo": "istupakov/parakeet-ctc-0.6b-onnx",
+      "quantizations": ["int8", "full"],
+      "languages": ["en"],
+      "status": "supported",
+      "released": "2024-01-01",
+      "notes": "Older CTC variant."
+    },
+    {
+      "id": "nemo-canary-1b-v2",
+      "backend": "onnx-asr",
+      "mode": "offline",
+      "repo": "istupakov/canary-1b-v2-onnx",
+      "quantizations": ["int8", "full"],
+      "languages": ["multilingual"],
+      "status": "supported",
+      "released": "2025-08-01",
+      "notes": "Larger 1B multilingual model; slower on CPU."
+    },
+    {
+      "id": "nemo-canary-1b-flash",
+      "backend": "onnx-asr",
+      "mode": "offline",
+      "repo": "istupakov/canary-1b-flash-onnx",
+      "quantizations": ["int8", "full"],
+      "languages": ["multilingual"],
+      "status": "experimental",
+      "released": "2026-12-17",
+      "notes": "Requires newer onnx-asr or generic nemo-conformer-aed loader."
+    },
+    {
+      "id": "nemo-canary-180m-flash",
+      "backend": "onnx-asr",
+      "mode": "offline",
+      "repo": "istupakov/canary-180m-flash-onnx",
+      "quantizations": ["int8", "full"],
+      "languages": ["multilingual"],
+      "status": "experimental",
+      "released": "2026-12-17",
+      "notes": "Tiny fast Canary Flash export. Requires newer onnx-asr or generic nemo-conformer-aed loader."
+    },
+    {
+      "id": "parakeet-unified-en-0.6b-non-streaming",
+      "backend": "sherpa-onnx",
+      "mode": "offline",
+      "repo": "csukuangfj2/sherpa-onnx-nemo-parakeet-unified-en-0.6b-int8-non-streaming",
+      "quantizations": ["int8"],
+      "languages": ["en"],
+      "status": "supported",
+      "released": "2026-06-01",
+      "notes": "Requires optional looree[sherpa]. Matched v3 synthetic WER; faster load, slightly slower CPU."
+    },
+    {
+      "id": "nemotron-3.5-asr-streaming-0.6b-1120ms",
+      "backend": "sherpa-onnx",
+      "mode": "streaming",
+      "repo": "csukuangfj2/sherpa-onnx-nemotron-3.5-asr-streaming-0.6b-1120ms-int8-2026-06-11",
+      "quantizations": ["int8"],
+      "languages": ["multilingual"],
+      "status": "experimental",
+      "released": "2026-06-11",
+      "notes": "Requires optional looree[sherpa]. Streaming-tuned; lower accuracy on short push-to-talk clips."
+    }
+  ]
+}

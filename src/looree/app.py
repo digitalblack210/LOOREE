@@ -19,6 +19,7 @@ from .audio import Recorder
 from .clipboard import paste_text
 from .config import Config, ensure_config_file, load_config, log_dir
 from .hotkey import HotkeyListener
+from .models import fetch_remote_registry, find_new_models, load_registry
 from .overlay import Overlay
 from .transcriber import SAMPLE_RATE, Transcriber
 
@@ -41,6 +42,7 @@ class App(QObject):
     hotkey_event = Signal(str, float)
     model_loaded = Signal(object, int)
     model_failed = Signal(str, int)
+    model_check_done = Signal(str)
     transcription_done = Signal()
 
     def __init__(self, qt_app: QApplication) -> None:
@@ -63,6 +65,7 @@ class App(QObject):
         self.hotkey_event.connect(self._on_hotkey_event)
         self.model_loaded.connect(self._on_model_loaded)
         self.model_failed.connect(self._on_model_failed)
+        self.model_check_done.connect(self._on_model_check_done)
         self.transcription_done.connect(self._on_transcription_done)
 
         self._build_tray()
@@ -81,6 +84,7 @@ class App(QObject):
         menu.addAction("Open config").triggered.connect(lambda: os.startfile(ensure_config_file()))
         menu.addAction("Open log folder").triggered.connect(lambda: os.startfile(log_dir()))
         menu.addAction("Reload config and model").triggered.connect(self.reload)
+        menu.addAction("Check for new models").triggered.connect(self._check_for_new_models)
         autostart_action = menu.addAction("Start with Windows")
         autostart_action.setCheckable(True)
         autostart_action.setChecked(autostart.is_enabled())
@@ -175,6 +179,7 @@ class App(QObject):
                 model=config.model,
                 quantization=config.quantization or None,
                 device=config.model_device,
+                backend=config.model_backend,
             )
         except Exception as exc:
             log.exception("Model load failed")
@@ -206,6 +211,29 @@ class App(QObject):
             paste_text(text, config.restore_delay_ms / 1000)
 
     # --- main thread handlers ---------------------------------------------
+
+    def _check_for_new_models(self) -> None:
+        self._jobs.put(self._run_model_check)
+
+    def _run_model_check(self) -> None:
+        try:
+            new_specs = find_new_models(load_registry(), fetch_remote_registry())
+        except Exception as exc:
+            log.warning("Model check failed: %s", exc)
+            self.model_check_done.emit(f"Could not check for new models: {exc}")
+            return
+        if not new_specs:
+            self.model_check_done.emit("No new models in the registry yet.")
+            return
+        names = ", ".join(spec.id for spec in new_specs[:5])
+        if len(new_specs) > 5:
+            names += f" (+{len(new_specs) - 5} more)"
+        self.model_check_done.emit(
+            f"{len(new_specs)} new model(s) available: {names}. Update Looree and set [model] name to switch."
+        )
+
+    def _on_model_check_done(self, message: str) -> None:
+        self.tray.showMessage("Looree", message, QSystemTrayIcon.MessageIcon.Information)
 
     def _on_model_loaded(self, transcriber: Transcriber, generation: int) -> None:
         if generation != self._generation:

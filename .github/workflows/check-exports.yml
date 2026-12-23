@@ -1,0 +1,29 @@
+name: Check NVIDIA ONNX exports
+
+on:
+  schedule:
+    # Mondays at 12:00 UTC.
+    - cron: "0 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Check Hugging Face for new exports
+        run: |
+          python scripts/check_new_exports.py --format markdown | tee report.md >> "$GITHUB_STEP_SUMMARY"
+          python scripts/check_new_exports.py --format json > exports.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: new-nvidia-onnx-exports
+          path: |
+            report.md
+            exports.json
